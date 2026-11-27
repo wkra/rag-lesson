@@ -1,0 +1,76 @@
+# rag-lesson
+
+A project for learning RAG (Retrieval-Augmented Generation) with local models,
+with no cloud and no GPU. Models run in [Ollama](https://ollama.com), and the
+harness (the code that drives the whole process) is written from scratch in
+Python so every step is visible.
+
+## How RAG works
+
+```
+INDEXING (once):
+  documents → split into chunks → embedder → vectors → vector database
+
+QUERY (every time):
+  question → embedder → vector → vector database → closest chunks (text)
+           → prompt: chunks + question → LLM → answer
+```
+
+| Component | Role | Here |
+|---|---|---|
+| LLM | reads the chunks and writes the answer | `qwen2.5:3b` (medium), `qwen2.5:1.5b` (small) |
+| Embedder | turns text into a vector of meaning | `nomic-embed-text` |
+| Vector database | finds the chunks closest to the question | Chroma (`chroma_db/` folder) |
+| Runtime | runs the models | Ollama (`localhost:11434`) |
+| Harness | drives the whole process | Python scripts in this repo |
+
+## Requirements
+
+- Linux / WSL2, Python 3.12+
+- Ollama with these models pulled:
+
+```bash
+ollama pull qwen2.5:1.5b
+ollama pull qwen2.5:3b
+ollama pull nomic-embed-text
+```
+
+Check with `ollama list` and `curl localhost:11434/api/version`.
+
+## Model benchmark
+
+```bash
+python3 bench/benchmark.py
+```
+
+The script gives each model the same RAG prompt (~280 tokens of context plus
+a question) and measures speed. The report, including the answers, goes to
+[bench/results.md](bench/results.md). It needs only the Python standard library.
+
+Results on the reference hardware (i7-8665U, CPU only, 11 GB RAM in WSL):
+
+| Model | Generation | Prompt processing | RAG answer |
+|---|---|---|---|
+| `qwen2.5:1.5b` | ~17–20 tok/s | ~70–85 tok/s | ~5–6 s |
+| `qwen2.5:3b` | ~8.5–10 tok/s | ~27–36 tok/s | ~12–14 s |
+| `nomic-embed-text` | ~150–300 ms / chunk | | |
+| `bge-m3` (for comparison) | ~270 ms / chunk | | |
+
+Ranges come from repeated runs; a laptop CPU throttles as it heats up.
+
+On CPU, most of the time goes to processing the context, not to generating
+the answer. Fewer, more relevant chunks mean a faster answer.
+
+## Structure
+
+```
+rag-lesson/
+├── bench/
+│   ├── benchmark.py    # model speed benchmark
+│   └── results.md      # latest report
+├── AGENTS.md           # context for AI assistants
+└── README.md
+```
+
+Coming next: `docs/` (source documents), `rag.py` (the harness) and
+`chroma_db/` (the database, git-ignored).
