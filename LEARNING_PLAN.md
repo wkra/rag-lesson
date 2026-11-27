@@ -28,7 +28,7 @@ needs to know lives in this repo (this file, `AGENTS.md`, the code), not in chat
 | # | Stage | Status |
 |---|---|---|
 | 0 | Environment and model benchmark | done |
-| 1 | Embeddings and similarity by hand | todo |
+| 1 | Embeddings and similarity by hand | done |
 | 2 | Documents and chunking | todo |
 | 3 | Vector database (Chroma) | todo |
 | 4 | Full RAG pipeline | todo |
@@ -82,7 +82,22 @@ with no vector database, just the Ollama API and plain Python.
 > Read AGENTS.md and LEARNING_PLAN.md. We're starting Stage 1 (Embeddings and similarity by hand).
 > Guide me through it step by step and explain each concept before writing code.
 
-**Notes:** _(filled in at the end of the stage)_
+**Status:** done
+
+**Notes:**
+- `lab/01_embeddings.py` (stdlib only): `embed()`, hand-written `dot`/`norm`/`cosine`,
+  `matrix` and `search` commands, model as an argument, `--no-prefix` flag.
+- Ollama returns unit-length vectors, so cosine = dot product. Unrelated sentences
+  still score ~0.25–0.50 (not 0): absolute scores mean little, compare rankings and margins.
+- Speed (warm, short sentences): `nomic-embed-text` ~20 ms/sentence, `bge-m3` ~50 ms
+  (~2.5× slower here, not ~1.5×); `bge-m3` cold load ~6.6 s.
+- Quality (4 queries, too few to decide): `bge-m3` separates the right answer more clearly
+  (password → reset credentials 0.78 vs 0.67 next); `nomic` margins are often 0.02–0.04.
+  Keyword search failed on 3/4 queries (no shared words, no stemming: "working" ≠ "work").
+- `nomic` task prefixes (`search_query:` / `search_document:`) did not help on single-sentence
+  docs, and hurt 2/4 queries. Open: retest on real chunks (Stage 2) and in the eval (Stage 5).
+- Generic sentences ("Contact IT support...") rank fairly high for every query: watch for
+  this with real documents. Default embedder stays `nomic-embed-text` until Stage 5.
 
 ---
 

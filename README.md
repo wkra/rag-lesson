@@ -61,6 +61,17 @@ Ranges come from repeated runs; a laptop CPU throttles as it heats up.
 On CPU, most of the time goes to processing the context, not to generating
 the answer. Fewer, more relevant chunks mean a faster answer.
 
+## Lab scripts
+
+Small, self-contained experiments from the learning stages (standard library only).
+
+```bash
+python3 lab/01_embeddings.py matrix [model]               # similarity matrix of sample sentences
+python3 lab/01_embeddings.py search [model] [--no-prefix] # semantic vs keyword search
+```
+
+`model` defaults to `nomic-embed-text`; try `bge-m3` to compare.
+
 ## Structure
 
 ```
@@ -68,6 +79,8 @@ rag-lesson/
 ├── bench/
 │   ├── benchmark.py    # model speed benchmark
 │   └── results.md      # latest report
+├── lab/
+│   └── 01_embeddings.py # Stage 1: embeddings, cosine similarity, brute-force search
 ├── AGENTS.md           # context for AI assistants
 ├── LEARNING_PLAN.md    # stages of the course and progress
 └── README.md
