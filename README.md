@@ -69,8 +69,11 @@ rag-lesson/
 │   ├── benchmark.py    # model speed benchmark
 │   └── results.md      # latest report
 ├── AGENTS.md           # context for AI assistants
+├── LEARNING_PLAN.md    # stages of the course and progress
 └── README.md
 ```
+
+The learning path is described in [LEARNING_PLAN.md](LEARNING_PLAN.md).
 
 Coming next: `docs/` (source documents), `rag.py` (the harness) and
 `chroma_db/` (the database, git-ignored).

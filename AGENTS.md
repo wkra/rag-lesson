@@ -12,6 +12,12 @@ Understanding matters more than performance or production quality.
 - When making changes, explain *why* things work the way they do.
 - Simplicity over optimization. Report measurements honestly and label estimates as estimates.
 
+## Learning plan
+
+Work follows [LEARNING_PLAN.md](LEARNING_PLAN.md), one stage per session.
+At the start of a session, check the **Progress** table and the previous stages' **Notes**.
+When a stage ends, follow "Ending a stage" in that file.
+
 ## Environment
 
 - WSL2 (Ubuntu 26.04), systemd enabled
