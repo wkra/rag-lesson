@@ -29,7 +29,7 @@ needs to know lives in this repo (this file, `AGENTS.md`, the code), not in chat
 |---|---|---|
 | 0 | Environment and model benchmark | done |
 | 1 | Embeddings and similarity by hand | done |
-| 2 | Documents and chunking | todo |
+| 2 | Documents and chunking | done |
 | 3 | Vector database (Chroma) | todo |
 | 4 | Full RAG pipeline | todo |
 | 5 | Security and prompt injection | todo |
@@ -125,7 +125,28 @@ metadata (source file, position).
 > Read AGENTS.md and LEARNING_PLAN.md (including the notes from earlier stages).
 > We're starting Stage 2 (Documents and chunking). Guide me step by step.
 
-**Notes:** _(filled in at the end of the stage)_
+**Status:** done
+
+**Notes:**
+- `docs/`: 5 fictional handbook files (~8.1k chars total). Planted traps: answers at the end of
+  long paragraphs (vacation carry-over "5 days / March 31", home office allowance "300 EUR"),
+  a two-document question (chair: `expenses.md` points to `remote_work.md`), "30/90 days" in
+  several meanings. Tuesday team day appears only in `remote_work.md`.
+- `rag/chunking.py`: `load_documents`, `split_fixed(size, overlap)`, `split_paragraphs`
+  (a Markdown heading is glued to the next paragraph, never its own chunk), `make_chunks`
+  (adds `source`, `chunk_index`). `rag/embeddings.py`: `embed()`, `cosine()` for later stages.
+  `split_paragraphs` has no max size; the longest paragraph here is 503 chars.
+- `lab/02_chunking.py`: `stats`, `show <file> <strategy>`, `search "<q>" [--prefix]`.
+  Chunks: fixed-200-0 → 42, fixed-200-50 → 55 (+31% stored text), fixed-500-100 → 22, paragraph → 30.
+- Rank of the chunk that contains the answer (4 queries, no prefixes): paragraph was #1 every time.
+  fixed-200-0 put the carry-over answer at #7 (the chunk was half "sick leave", and the words
+  "vacation"/"unused" were in the previous chunk); fixed-200-50 put "300 EUR" at #18 (chunk began
+  mid-sentence, "chair"/"home office" left in neighbours). With top-3, the LLM would get no answer.
+  Overlap lowers the risk but doesn't remove it; 500 chars mixes topics and blurs the vector.
+- Stage 1 open item: `nomic` prefixes on real chunks helped 3 cases (7→6, 2→1, 18→9), hurt none.
+  Too few queries to decide; settle it in the Stage 6 eval. Embedding cost ~60–90 ms per chunk
+  (estimate, one run). Useful eval idea: "rank of the chunk containing the expected answer string".
+- Suggested default for Stage 3: `paragraph` chunking.
 
 ---
 

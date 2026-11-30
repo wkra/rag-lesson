@@ -72,6 +72,12 @@ python3 lab/01_embeddings.py search [model] [--no-prefix] # semantic vs keyword 
 
 `model` defaults to `nomic-embed-text`; try `bge-m3` to compare.
 
+```bash
+python3 lab/02_chunking.py stats                          # chunk count and lengths per strategy
+python3 lab/02_chunking.py show vacation.md fixed-200-0   # print the chunks of one document
+python3 lab/02_chunking.py search "<query>" [--prefix]    # top results for every strategy
+```
+
 ## Structure
 
 ```
@@ -79,8 +85,13 @@ rag-lesson/
 ├── bench/
 │   ├── benchmark.py    # model speed benchmark
 │   └── results.md      # latest report
+├── docs/               # source documents (fictional company handbook)
 ├── lab/
-│   └── 01_embeddings.py # Stage 1: embeddings, cosine similarity, brute-force search
+│   ├── 01_embeddings.py # Stage 1: embeddings, cosine similarity, brute-force search
+│   └── 02_chunking.py   # Stage 2: chunking strategies compared
+├── rag/                # the harness library
+│   ├── chunking.py     # loading documents, splitting into chunks with metadata
+│   └── embeddings.py   # embed() via Ollama, cosine()
 ├── AGENTS.md           # context for AI assistants
 ├── LEARNING_PLAN.md    # stages of the course and progress
 └── README.md
@@ -88,5 +99,4 @@ rag-lesson/
 
 The learning path is described in [LEARNING_PLAN.md](LEARNING_PLAN.md).
 
-Coming next: `docs/` (source documents), `rag.py` (the harness) and
-`chroma_db/` (the database, git-ignored).
+Coming next: `rag.py` (the CLI) and `chroma_db/` (the database, git-ignored).
