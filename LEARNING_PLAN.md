@@ -30,7 +30,7 @@ needs to know lives in this repo (this file, `AGENTS.md`, the code), not in chat
 | 0 | Environment and model benchmark | done |
 | 1 | Embeddings and similarity by hand | done |
 | 2 | Documents and chunking | done |
-| 3 | Vector database (Chroma) | todo |
+| 3 | Vector database (Chroma) | done |
 | 4 | Full RAG pipeline | todo |
 | 5 | Security and prompt injection | todo |
 | 6 | Evaluation | todo |
@@ -178,7 +178,30 @@ why the database is tied to one embedder, library telemetry.
 > Read AGENTS.md and LEARNING_PLAN.md (including the notes from earlier stages).
 > We're starting Stage 3 (Vector database). Guide me step by step.
 
-**Notes:** _(filled in at the end of the stage)_
+**Status:** done
+
+**Notes:**
+- `.venv` made with `uv` (system `python3 -m venv` needs `sudo apt install python3.14-venv`).
+  `requirements.txt`: only `chromadb==1.5.9` (pulls in ~84 packages: onnxruntime, grpc,
+  opentelemetry...). The `ollama` package was skipped: our urllib `embed()` does the same HTTP call.
+- `rag/store.py` + `rag.py index|search "<q>" [--k]`. Paragraph chunking, `nomic-embed-text`.
+  Collection has `embedding_function=None` (else Chroma embeds with its own MiniLM, 384 dims,
+  downloaded from S3 on first use), `space: cosine`, and `embed_model` in its metadata;
+  `search` refuses if the index was built with another model. Always query with `query_embeddings`.
+- Numbers (one run): index 30 chunks ≈ 3.3 s embedding (~110 ms/chunk, one batch) + 0.2 s storing.
+  Search ≈ 30 ms query embedding + ~10 ms Chroma, vs ~2–3 s per query brute force in Stage 2.
+  Chroma `distance` = 1 − our `cosine()` (6 decimals; Chroma stores float32). Gotcha:
+  `collection.get(ids=...)` does not return rows in the requested order; pair by `ids`.
+  `rm -rf chroma_db` + `index` gives identical search results.
+- On disk: `chroma.sqlite3` = METADATA segment (plain-text chunks, metadata, an FTS5 keyword
+  index nobody asked for, and `embeddings_queue`, a write-ahead log holding vectors);
+  `<uuid>/` folder = VECTOR segment (hnswlib graph + vectors), where the nearest-neighbour search
+  happens. SQLite itself does no vector search.
+- Telemetry: in 1.5.9 `anonymized_telemetry` still defaults to True but the Posthog `capture()`
+  is a no-op; OTel endpoint is empty. We set `Settings(anonymized_telemetry=False)` anyway.
+  Checked with a Python audit hook (`socket.connect`/`getaddrinfo`): only `127.0.0.1:11434`,
+  one connection per command; `~/.cache/chroma` not created. **Open:** the audit hook can't see
+  the Rust core; confirm with `tcpdump` (needs sudo) in Stage 5.
 
 ---
 
