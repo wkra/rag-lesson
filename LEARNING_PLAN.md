@@ -62,7 +62,7 @@ When the owner only says "start the next stage" (in any language):
 | 1 | Embeddings and similarity by hand | done |
 | 2 | Documents and chunking | done |
 | 3 | Vector database (Chroma) | done |
-| 4 | Full RAG pipeline | todo |
+| 4 | Full RAG pipeline | done |
 | 5 | Security and prompt injection | todo |
 | 6 | Evaluation | todo |
 | 7 | Retrieval improvements | todo |
@@ -266,7 +266,30 @@ dominates, so `--k` directly drives latency.
 > Read AGENTS.md and LEARNING_PLAN.md (including the notes from earlier stages).
 > We're starting Stage 4 (Full RAG pipeline). Guide me step by step.
 
-**Notes:** _(filled in at the end of the stage)_
+**Status:** done
+
+**Notes:**
+- `rag/generate.py`: `SYSTEM_PROMPT` (context only, exact refusal phrase
+  `"I don't know based on the handbook."`, short answer, cite sources), `format_context` (numbered
+  `[i] source: file#idx` blocks), `build_messages` (rules in `system`, context then question last in
+  `user`), `chat_stream` (urllib POST to `/api/chat`, `stream: true`, yields one NDJSON object per line,
+  `temperature: 0`). `rag.py ask "<q>" [--k 3] [--model qwen2.5:3b] [--show-prompt]`; `search` and
+  `ask` share `retrieve()`. `ask` prints the sources from the harness's own `hits`, plus timings.
+- Results (one run each, 3b and 1.5b, k=3): carry-over → "5 days" (both skip the March 31 expiry;
+  likely "Keep the answer short" + temp 0), not fooled by the "remote days do not carry over" distractor;
+  parking (not in docs) → exact refusal from both; chair (two docs) → "yes, 300 EUR" from both.
+  k=1 lost `remote_work.md`: 1.5b said "amount is not specified" (honest, no invention) but began
+  with "Yes" though the chunk says "don't buy it yourself, except the allowance".
+- Model citations are unreliable: 3b cited only one of two docs used, 1.5b often none. Trust the
+  harness's list of sent chunks, not the model's. Format instructions are what small models drop first.
+- Timings without cache: 3b ~7–14 s (prompt 270–350 tok at ~30–40 tok/s dominates), 1.5b ~3.5–7 s,
+  cold load +3–5 s. **Ollama prefix cache** reuses a matching prompt start (`prompt_eval_cached_count`,
+  now printed by `ask`): a repeat or same-first-chunk run read 143 tok in 0.1 s. Only `0 cached` timings
+  are real; for eval use unique prefixes or note it. Side effect: a stable system prompt is ~free after
+  the first question. Cached vs uncached runs at temp 0 can give slightly different answers (52 vs 58 tok).
+- Flow: the harness retrieves first, then calls the LLM once; the model never sees the DB and can't ask
+  for more (agentic tool calling is Stage 8). Ideas for Stage 6: score refusals by the exact phrase;
+  check completeness (expiry date) and whether a looser "short" instruction helps.
 
 ---
 

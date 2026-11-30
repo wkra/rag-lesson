@@ -67,10 +67,17 @@ the answer. Fewer, more relevant chunks mean a faster answer.
 uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python rag.py index                      # (re)build chroma_db/ from docs/, prints timings
 .venv/bin/python rag.py search "<query>" [--k 5]   # top-k chunks with source and distance
+.venv/bin/python rag.py ask "<question>" [--k 3] [--model qwen2.5:3b] [--show-prompt]
 ```
 
 `index` embeds every chunk once with `nomic-embed-text` and stores it in Chroma; `search`
 embeds only the question. Changing the embedder means re-running `index`.
+
+`ask` is the full RAG flow: the harness retrieves the top-k chunks, puts them in the prompt with
+the question, and streams the LLM's answer. It then lists the chunks it sent (from the harness,
+not from the model) and the timings. `--show-prompt` prints the exact prompt. If the answer is not
+in the context, the model should reply "I don't know based on the handbook." A `cached` count above 0
+means Ollama reused part of a previous prompt, so that run's prompt time is not representative.
 
 ## Lab scripts
 
@@ -103,9 +110,10 @@ rag-lesson/
 ├── rag/                # the harness library
 │   ├── chunking.py     # loading documents, splitting into chunks with metadata
 │   ├── embeddings.py   # embed() via Ollama, cosine()
+│   ├── generate.py     # prompt template, streaming chat call to Ollama
 │   └── store.py        # Chroma collection: rebuild, open, top-k search
 ├── chroma_db/          # the vector database (git-ignored, rebuilt by `rag.py index`)
-├── rag.py              # CLI: index, search
+├── rag.py              # CLI: index, search, ask
 ├── AGENTS.md           # context for AI assistants
 ├── LEARNING_PLAN.md    # stages of the course and progress
 ├── README.md
